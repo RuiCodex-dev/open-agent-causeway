@@ -1,0 +1,12 @@
+{
+  "name": "causeway-forge",
+  "version": "0.1.0",
+  "private": true,
+  "license": "Apache-2.0",
+  "description": "Causeway as an Atlassian Forge app: a Rovo agent whose actions decide every statistic and verdict in code.",
+  "main": "src/index.ts",
+  "scripts": {
+    "test": "vitest run --root ..",
+    "typecheck": "tsc -p tsconfig.json"
+  }
+}

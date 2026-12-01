@@ -1,0 +1,194 @@
+modules:
+  rovo:agent:
+    - key: causeway-agent
+      name: Causeway
+      description: >-
+        Explains why a business metric changed. It tests rival causes against the books and Eurostat
+        statistics, rules causes out with evidence, and checks every number in its answer before you see it.
+      prompt: resource:causeway-prompts;agent-prompt.md
+      conversationStarters:
+        - Why did Atelier Noir's gross margin fall in the first half of 2025?
+        - Which businesses and metrics can you investigate?
+        - Check my draft explanation before I send it to the accountant.
+      actions:
+        - list-businesses
+        - list-causes
+        - measure-change
+        - test-cause
+        - investigate
+        - verify-answer
+  action:
+    - key: list-businesses
+      name: List businesses
+      function: list-businesses-fn
+      actionVerb: GET
+      description: >-
+        Lists the businesses whose books Causeway can read (id, name, city, NACE sector, months covered)
+        and the metrics it can explain. Call this first when the business id or metric is unclear.
+    - key: list-causes
+      name: List candidate causes
+      function: list-causes-fn
+      actionVerb: GET
+      description: >-
+        Lists the catalogue causes that can explain this metric for this business, with their mechanism,
+        the Eurostat driver series and the plausible lag. Only these causes can be tested.
+      inputs:
+        businessId:
+          title: Business id
+          type: string
+          required: true
+          description: The business_id from list-businesses, for example atelier-noir.
+        metric:
+          title: Metric
+          type: string
+          required: true
+          description: One of revenue, units, gross_margin_pct, avg_ticket, unit_cost, unit_price.
+    - key: measure-change
+      name: Measure the change
+      function: measure-change-fn
+      actionVerb: GET
+      description: >-
+        Measures how much the metric moved between the period and its baseline, and whether the move is
+        beyond the metric's own seasonal noise. Returns the numbers and the evidence (SQL and result hash).
+      inputs:
+        businessId:
+          title: Business id
+          type: string
+          required: true
+          description: The business_id from list-businesses.
+        metric:
+          title: Metric
+          type: string
+          required: true
+          description: One of revenue, units, gross_margin_pct, avg_ticket, unit_cost, unit_price.
+        period:
+          title: Period
+          type: string
+          required: true
+          description: The period asked about, as 2025-H1, 2025-Q2, 2025, 2025-03 or 2025-01..2025-06.
+        baseline:
+          title: Baseline period
+          type: string
+          required: false
+          description: The comparison period with the same number of months. Default is the same months one year earlier.
+    - key: test-cause
+      name: Test one cause
+      function: test-cause-fn
+      actionVerb: GET
+      description: >-
+        Tests one candidate cause against the data and returns the verdict (supported, contradicted or
+        inconclusive) decided by a fixed rule table, the rule that fired, the statistics and the evidence.
+      inputs:
+        businessId:
+          title: Business id
+          type: string
+          required: true
+          description: The business_id from list-businesses.
+        metric:
+          title: Metric
+          type: string
+          required: true
+          description: One of revenue, units, gross_margin_pct, avg_ticket, unit_cost, unit_price.
+        period:
+          title: Period
+          type: string
+          required: true
+          description: The period asked about, for example 2025-H1.
+        baseline:
+          title: Baseline period
+          type: string
+          required: false
+          description: Optional comparison period; default is one year earlier.
+        cause:
+          title: Cause
+          type: string
+          required: true
+          description: A cause id from list-causes, for example input_cost_cocoa or easter_shift.
+    - key: investigate
+      name: Investigate a change
+      function: investigate-fn
+      actionVerb: GET
+      description: >-
+        Runs the whole investigation in one call: measures the change and tests every catalogue cause for
+        this business and metric. Returns supported causes, offsets, causes ruled out and inconclusive ones.
+      inputs:
+        businessId:
+          title: Business id
+          type: string
+          required: true
+          description: The business_id from list-businesses.
+        metric:
+          title: Metric
+          type: string
+          required: true
+          description: One of revenue, units, gross_margin_pct, avg_ticket, unit_cost, unit_price.
+        period:
+          title: Period
+          type: string
+          required: true
+          description: The period asked about, for example 2025-H1.
+        baseline:
+          title: Baseline period
+          type: string
+          required: false
+          description: Optional comparison period; default is one year earlier.
+    - key: verify-answer
+      name: Verify a draft answer
+      function: verify-answer-fn
+      actionVerb: GET
+      description: >-
+        Checks a draft explanation sentence by sentence before it is shown: every number must appear in the
+        evidence, no untested cause may be named, a figure must belong to the cause it is credited to, and
+        percentage points must be percentage points. Returns the verified sentences and why others failed.
+      inputs:
+        businessId:
+          title: Business id
+          type: string
+          required: true
+          description: The business_id the answer is about.
+        metric:
+          title: Metric
+          type: string
+          required: true
+          description: The metric the answer explains.
+        period:
+          title: Period
+          type: string
+          required: true
+          description: The period the answer explains, for example 2025-H1.
+        baseline:
+          title: Baseline period
+          type: string
+          required: false
+          description: Optional comparison period; default is one year earlier.
+        causes:
+          title: Causes tested
+          type: string
+          required: false
+          description: Comma-separated cause ids that were tested. Default is every catalogue cause.
+        answer:
+          title: Draft answer
+          type: string
+          required: true
+          description: The full draft answer text, exactly as it would be shown to the user.
+  function:
+    - key: list-businesses-fn
+      handler: index.listBusinesses
+    - key: list-causes-fn
+      handler: index.listCauses
+    - key: measure-change-fn
+      handler: index.measureChange
+    - key: test-cause-fn
+      handler: index.testCause
+    - key: investigate-fn
+      handler: index.investigate
+    - key: verify-answer-fn
+      handler: index.verifyAnswer
+resources:
+  - key: causeway-prompts
+    path: prompts
+app:
+  runtime:
+    name: nodejs22.x
+  # Placeholder: `forge register` replaces this with the real app id (owner step, see OWNER_STEPS.md).
+  id: ari:cloud:ecosystem::app/00000000-0000-0000-0000-000000000000
