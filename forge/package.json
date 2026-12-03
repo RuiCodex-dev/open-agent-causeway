@@ -8,5 +8,9 @@
   "scripts": {
     "test": "vitest run --root ..",
     "typecheck": "tsc -p tsconfig.json"
+  },
+  "dependencies": {
+    "@forge/api": "^8.5.1",
+    "@forge/kvs": "^2.1.3"
   }
 }

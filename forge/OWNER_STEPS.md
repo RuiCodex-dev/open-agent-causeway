@@ -49,6 +49,28 @@ Expected: cocoa costs supported, own price rise an offset, energy and Easter rul
 `forge logs -e development` shows the action calls. Commit the changed `manifest.yml` (app id only) afterwards;
 the app id is not a secret.
 
+## 4b. Build 2 features: storage, Confluence figures (after step 4)
+
+Build 2 added two scopes (`storage:app`, `read:page:confluence`) and the `@forge/api` / `@forge/kvs` packages.
+
+```powershell
+npm install                     # in forge/, once: installs @forge/api and @forge/kvs for the bundle
+forge lint
+forge deploy -e development
+forge install --upgrade --site <site>.atlassian.net --product confluence -e development
+```
+
+Rovo asks each user once to allow Causeway access (needed because the page is read as the user). Then try:
+
+1. Memory demo: "We changed supplier in March 2025" for Atelier Noir, then the hero question again. Expected:
+   `supplier_change` supported next to cocoa. "What do you remember?" lists the fact; "forget it" deletes it.
+2. Confluence figures: create a page with a table `Month | Revenue | Units | Transactions | COGS` (one row per
+   month, at least the period asked about and the same months a year earlier), then ask Causeway to load it with
+   the page URL and a NACE code, and ask why the margin changed. Put a wrong cell (`12,5`) in the table to see the
+   problem list.
+
+Check in `forge logs -e development`: the payload shape of the new actions and the size of `investigate`.
+
 ## 5. For the Devpost submission (later sessions prepare, owner approves)
 
 - `forge deploy -e production` and `forge install ... -e production`; in the developer console

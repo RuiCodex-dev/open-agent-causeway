@@ -1,17 +1,25 @@
-// The Rovo actions as Forge calls them (handlers in src/index.ts), on the bundled snapshot.
+// The Rovo actions as Forge calls them, on the bundled snapshot. The handlers run over in-memory storage and a fake
+// Confluence (test/helpers.ts); the Forge packages are mocked, so no test touches the network or a Forge runtime.
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
-import { describe, expect, it } from "vitest";
-import * as h from "../src/index";
+import { describe, expect, it, vi } from "vitest";
+import * as index from "../src/index";
 import { defaultBaseline, sentences } from "../src/causeway";
+import { inputsOf } from "../src/handlers";
+import { testDeps } from "./helpers";
+
+vi.mock("@forge/kvs", () => ({ kvs: { get: vi.fn(), set: vi.fn(), delete: vi.fn() } }));
+vi.mock("@forge/api", () => ({ asUser: vi.fn(), route: vi.fn() }));
+
+const { h } = testDeps();
 
 const HERO = { businessId: "atelier-noir", metric: "gross_margin_pct", period: "2025-H1" };
 
 describe("inputs and validation", () => {
   it("reads inputs from the payload and from a nested inputs object", () => {
-    expect(h.inputsOf({ businessId: "a", context: {} })).toMatchObject({ businessId: "a" });
-    expect(h.inputsOf({ inputs: { businessId: "b" } })).toMatchObject({ businessId: "b" });
-    expect(h.inputsOf(undefined)).toEqual({});
+    expect(inputsOf({ businessId: "a", context: {} })).toMatchObject({ businessId: "a" });
+    expect(index.inputsOf({ inputs: { businessId: "b" } })).toMatchObject({ businessId: "b" });
+    expect(inputsOf(undefined)).toEqual({});
   });
 
   it("derives the baseline one year earlier", () => {
@@ -32,7 +40,7 @@ describe("inputs and validation", () => {
 });
 
 describe("list-businesses and list-causes", () => {
-  it("lists the eight snapshot businesses, labelled synthetic", async () => {
+  it("lists the eight snapshot businesses, labelled synthetic, when no figures are loaded", async () => {
     const r = (await h.listBusinesses()) as Exclude<Awaited<ReturnType<typeof h.listBusinesses>>, { error: string }>;
     expect(r.businesses).toHaveLength(8);
     expect(r.businesses.every((b) => b.synthetic === true && b.months > 0)).toBe(true);
@@ -106,13 +114,19 @@ describe("manifest", () => {
   const actionKeys = [...actionPart.matchAll(/- key: ([\w-]+)/g)].map((m) => m[1]!);
 
   it("every handler named in the manifest is exported by src/index.ts", () => {
-    expect(handlers.length).toBe(6);
-    for (const name of handlers) expect(typeof (h as Record<string, unknown>)[name], name).toBe("function");
+    expect(handlers.length).toBe(10);
+    for (const name of handlers) expect(typeof (index as Record<string, unknown>)[name], name).toBe("function");
   });
 
   it("the agent lists exactly the declared actions", () => {
-    expect(actionKeys).toHaveLength(6);
+    expect(actionKeys).toHaveLength(10);
     expect(agentActions.sort()).toEqual(actionKeys.sort());
+  });
+
+  it("declares the storage and Confluence scopes the new actions need", () => {
+    const permissions = manifest.replace(/\r\n/g, "\n").split("\npermissions:\n")[1]!.split("\napp:\n")[0]!;
+    const scopes = [...permissions.matchAll(/^\s+- ([\w:]+)$/gm)].map((m) => m[1]);
+    expect(scopes.sort()).toEqual(["read:page:confluence", "storage:app"]);
   });
 
   it("the prompt resource exists", () => {

@@ -17,6 +17,10 @@ modules:
         - test-cause
         - investigate
         - verify-answer
+        - remember-fact
+        - list-facts
+        - forget-fact
+        - load-figures
   action:
     - key: list-businesses
       name: List businesses
@@ -171,6 +175,82 @@ modules:
           type: string
           required: true
           description: The full draft answer text, exactly as it would be shown to the user.
+    - key: remember-fact
+      name: Remember an owner fact
+      function: remember-fact-fn
+      actionVerb: CREATE
+      description: >-
+        Stores a fact the owner states about their own business, for example "we changed supplier in March 2025"
+        or "we raised our prices in January 2025". Code maps the sentence to a testable cause and its start month;
+        a supplier change becomes the supplier_change cause, which later investigations of this business test.
+        Only call this for facts the owner stated; never for guesses.
+      inputs:
+        businessId:
+          title: Business id
+          type: string
+          required: true
+          description: The business_id from list-businesses (a sample business or confluence-<page id>).
+        fact:
+          title: Fact
+          type: string
+          required: true
+          description: The owner's own sentence, unchanged and including the month and year, for example "We changed supplier in March 2025".
+    - key: list-facts
+      name: List owner facts
+      function: list-facts-fn
+      actionVerb: GET
+      description: >-
+        Lists the facts the owner confirmed for a business, with their ids, the cause each one maps to and its start
+        month. Call it before forget-fact, or when the owner asks what Causeway remembers.
+      inputs:
+        businessId:
+          title: Business id
+          type: string
+          required: true
+          description: The business_id from list-businesses.
+    - key: forget-fact
+      name: Forget an owner fact
+      function: forget-fact-fn
+      actionVerb: DELETE
+      description: >-
+        Deletes one stored owner fact when the owner retracts it. Later investigations no longer test the cause it
+        enabled.
+      inputs:
+        businessId:
+          title: Business id
+          type: string
+          required: true
+          description: The business_id the fact belongs to.
+        factId:
+          title: Fact id
+          type: string
+          required: true
+          description: The fact id from list-facts, for example fact-1a2b3c4d5e.
+    - key: load-figures
+      name: Load monthly figures from a Confluence page
+      function: load-figures-fn
+      actionVerb: CREATE
+      description: >-
+        Reads the owner's monthly figures from a table on a Confluence page (columns Month, Revenue, Units,
+        Transactions, COGS; one row per month, consecutive months) and checks every cell. If any cell is wrong it
+        loads nothing and returns the list of problems to show the owner. On success it returns a business_id
+        (confluence-<page id>) to use in every other action, exactly like a sample business.
+      inputs:
+        page:
+          title: Confluence page
+          type: string
+          required: true
+          description: The page id or the full page URL (https://<site>.atlassian.net/wiki/spaces/KEY/pages/123456/Title).
+        nace:
+          title: NACE code
+          type: string
+          required: false
+          description: The business's NACE activity code, for example G47.24 for a chocolate shop or I56 for a cafe. Decides which sector causes can be tested.
+        name:
+          title: Business name
+          type: string
+          required: false
+          description: Display name of the business. Default is the page title.
   function:
     - key: list-businesses-fn
       handler: index.listBusinesses
@@ -184,9 +264,23 @@ modules:
       handler: index.investigate
     - key: verify-answer-fn
       handler: index.verifyAnswer
+    - key: remember-fact-fn
+      handler: index.rememberFact
+    - key: list-facts-fn
+      handler: index.listFacts
+    - key: forget-fact-fn
+      handler: index.forgetFact
+    - key: load-figures-fn
+      handler: index.loadFigures
 resources:
   - key: causeway-prompts
     path: prompts
+permissions:
+  scopes:
+    # Forge Key-Value Store: owner facts and loaded figures (remember-fact, list-facts, forget-fact, load-figures).
+    - storage:app
+    # Confluence REST API v2 GET /wiki/api/v2/pages/{id}?body-format=storage, as the user (load-figures).
+    - read:page:confluence
 app:
   runtime:
     name: nodejs22.x
