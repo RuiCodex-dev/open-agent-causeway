@@ -48,3 +48,8 @@ before submitting.
 | DEVPOST.md approved; links filled in; "not yet run on a live site" line updated | owner step | |
 | Bonus choice (Rovo vs Marketplace) | owner step | Row 8. |
 | Push the Forge commits / make a repo public | owner step | Row 9. |
+
+
+## Rule check note (lane 35, 2026-12-04T00:21Z)
+
+Read codegeist.devpost.com/rules over HTTP. The page text served at that URL still shows the 2024 dates (Submission Period 15 Oct - 10 Dec 2024), so re-read the 2026 rules page before submitting. Its "New & Existing" clause: "Projects must be either newly created by the Entrant, not yet published prior to The Hackathon Submission Period, or, if the Project existed prior to the Hackathon Submission Period, must have been updated or rebuilt in the Forge platform after the start of the Hackathon Submission Period and must have a Forge manifest file and include at least one Forge module." Causeway's Forge app was built from 1 Dec 2026 with a manifest and Rovo modules, so row 4 is met under that clause if the 2026 text is the same. The video must be "less than five (5) minutes".
