@@ -54,3 +54,22 @@ Owner approval: 13 Nov 2026, "Evet, ≤ 16 sa" (at most 16 hours). Submission wi
 2. Owner facts through Forge Storage (enables `supplier_change`, the memory demo of the original).
 3. Read the owner's monthly figures from a Confluence page table (an Atlassian-native data source).
 4. Then: production deploy, installation link, Marketplace listing (bonus), video under 5 minutes, Devpost text.
+
+## Nebius retires the fallback model on 21 Dec 2026 - one day before the Codegeist deadline (found 2026-12-10, lane 35)
+
+Nebius Token Factory mailed a deprecation notice on 2026-12-10 19:29Z: seven serverless models retire on
+**21 Dec 2026**, among them **`nemotron-3-super-120b-a12b`**. Dedicated endpoints are unaffected; serverless is not.
+
+That string is hard-coded as the **whole Nebius fallback** in `src/meterless/generator.ts` (reasoner, fast and
+guard all three), and it is repeated in `metadata.json` and `README.md`. The Codegeist submission window ends
+**22 Dec 2026**, so the fallback dies **the day before** - and a fallback only runs when the primary has already
+failed, which is exactly the moment a judge would meet it.
+
+Not fixed here on purpose: the product code is under the 25 Oct feature freeze, and picking a replacement needs
+Nebius's current serverless model list, which was not read today. Options, cheapest first: (a) drop the Nebius
+fallback for the Codegeist build, leaving NVIDIA as the only fallback; (b) point `models` at a Nebius model that
+survives; (c) leave it and document that the fallback is dead after 21 Dec. **Settle this before the 19 Dec
+internal target**, and update all three files together - the model name lives in code, metadata and README.
+
+The scan was repo-wide: no other entry calls a retiring model from code; `open-agent-2026` mentions them in design
+documents only.
