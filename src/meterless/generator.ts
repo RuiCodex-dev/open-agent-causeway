@@ -31,7 +31,7 @@ export function buildRouter(cfg: Config, onCall?: (r: CallRecord) => void, opts:
   const nvidiaModels = { reasoner: cfg.MODEL_REASONER, fast: cfg.MODEL_FAST, guard: cfg.MODEL_GUARD };
   const nvidia = cfg.MODEL_API_KEY ? new OpenAICompatProvider({ id: "nvidia", baseUrl: cfg.MODEL_BASE_URL, apiKey: cfg.MODEL_API_KEY, models: nvidiaModels }) : null;
   const nebius = cfg.FALLBACK_API_KEY
-    ? new OpenAICompatProvider({ id: "nebius", baseUrl: cfg.FALLBACK_BASE_URL, apiKey: cfg.FALLBACK_API_KEY, models: { reasoner: "nvidia/nemotron-3-super-120b-a12b", fast: "nvidia/nemotron-3-super-120b-a12b", guard: "nvidia/nemotron-3-super-120b-a12b" } })
+    ? new OpenAICompatProvider({ id: "nebius", baseUrl: cfg.FALLBACK_BASE_URL, apiKey: cfg.FALLBACK_API_KEY, models: { reasoner: "nvidia/Nemotron-3.5-Super-VL", fast: "nvidia/Nemotron-3.5-Super-VL", guard: "nvidia/Nemotron-3.5-Super-VL" } })
     : null;
   let primary: ChatProvider | null = null;
   if (cfg.MODEL_PROVIDER === "meterless") {

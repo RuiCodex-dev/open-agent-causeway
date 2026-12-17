@@ -163,7 +163,7 @@ The input guard (Nemotron Content Safety) is not a Nightshift lane, so it calls 
 | Reasoner (Hypothesiser, Skeptic, Writer) | `nvidia/nemotron-3.5-lightning-30b-a3b` (pinned lane) | `nvidia/nemotron-3.5-super-vl-120b-a12b` |
 | Fast (Framer) | `nvidia/nemotron-3.5-lightning-30b-a3b` | `nvidia/nemotron-3.5-lightning-30b-a3b` |
 | Input guard | `nvidia/nemotron-3.5-content-safety` (direct; not a Nightshift lane) | `nvidia/nemotron-3.5-content-safety` |
-| Failover | NVIDIA direct, then Nebius | Nebius `nvidia/nemotron-3-super-120b-a12b` |
+| Failover | NVIDIA direct, then Nebius | Nebius `nvidia/Nemotron-3.5-Super-VL` |
 
 Access: hosted on build.nvidia.com (`integrate.api.nvidia.com/v1`); Nebius Token Factory as failover; no local GPU. Client-side pacer (default 32 req/min, burst 8, concurrency 3) for the free tier. Files: `src/models/providers/openaiCompat.ts`, `src/models/router.ts`, `src/models/pacer.ts`.
 

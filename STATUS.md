@@ -73,3 +73,11 @@ internal target**, and update all three files together - the model name lives in
 
 The scan was repo-wide: no other entry calls a retiring model from code; `open-agent-2026` mentions them in design
 documents only.
+
+**Settled 2026-12-17 (lane 35): option (b).** Nebius's `/v1/models` list read live on 2026-12-17 offers
+`nvidia/Nemotron-3.5-Super-VL`, `nvidia/Nemotron-3_5-Lightning`, `nvidia/Nemotron-3-Ultra-550b-a55b` and
+`nvidia/NVIDIA-Nemotron-3-Nano-30B-A3B` besides the retiring model. A live one-line chat call to
+`nvidia/Nemotron-3.5-Super-VL` answered in the message content with reasoning kept separate (0.4 s), the same shape
+the old model returned; Lightning put its reasoning into the content, which the parsers would read as the answer.
+All three Nebius roles now use `nvidia/Nemotron-3.5-Super-VL`, in `src/meterless/generator.ts`, `metadata.json` and
+`README.md`. The Forge app (`forge/`) has no Nebius path, so the Codegeist build is unaffected either way.

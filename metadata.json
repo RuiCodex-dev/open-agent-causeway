@@ -165,7 +165,7 @@
         "nvidia/nemotron-3.5-super-vl-120b-a12b",
         "nvidia/nemotron-3.5-lightning-30b-a3b",
         "nvidia/nemotron-3.5-content-safety",
-        "nvidia/nemotron-3-super-120b-a12b (Nebius failover)"
+        "nvidia/Nemotron-3.5-Super-VL (Nebius failover)"
       ],
       "access": "build.nvidia.com (integrate.api.nvidia.com/v1), hosted; Nebius Token Factory Nemotron as failover; no local GPU",
       "files": [
